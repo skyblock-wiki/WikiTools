@@ -13,7 +13,6 @@ import net.minecraft.network.chat.HoverEvent;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Style;
 import org.hsw.wikitools.common.ClipboardHelper;
-import org.lwjgl.glfw.GLFW;
 
 import static org.hsw.wikitools.ModProperties.CATEGORY;
 
@@ -29,8 +28,7 @@ public class CopyHoveredItemTooltipListener {
      private KeyMapping registerKeyBinding() {
          return KeyMappingHelper.registerKeyMapping(new KeyMapping(
              "key.wikitools.copy_tooltip",
-             InputConstants.Type.KEYSYM,
-             GLFW.GLFW_KEY_X,
+             InputConstants.KEY_X,
              CATEGORY
          ));
      }

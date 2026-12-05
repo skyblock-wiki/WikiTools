@@ -11,7 +11,6 @@ import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.network.chat.Component;
 import org.hsw.wikitools.common.ClipboardHelper;
-import org.lwjgl.glfw.GLFW;
 
 import static org.hsw.wikitools.ModProperties.CATEGORY;
 
@@ -27,8 +26,7 @@ public class CopyDataTagsListener {
      private KeyMapping registerKeyBinding() {
          return KeyMappingHelper.registerKeyMapping(new KeyMapping(
              "key.wikitools.copy_data_tags",
-             InputConstants.Type.KEYSYM,
-             GLFW.GLFW_KEY_N,
+             InputConstants.KEY_N,
              CATEGORY
          ));
      }

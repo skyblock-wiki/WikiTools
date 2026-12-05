@@ -17,7 +17,6 @@ import net.minecraft.network.chat.Style;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import org.hsw.wikitools.common.ClipboardHelper;
-import org.lwjgl.glfw.GLFW;
 
 import java.util.HashMap;
 import java.util.List;
@@ -40,8 +39,7 @@ public class CopyOpenedUiListener {
     private KeyMapping registerKeyBinding() {
         return KeyMappingHelper.registerKeyMapping(new KeyMapping(
                 "key.wikitools.copy_opened_ui",
-                InputConstants.Type.KEYSYM,
-                GLFW.GLFW_KEY_C,
+                InputConstants.KEY_C,
                 CATEGORY
         ));
     }
