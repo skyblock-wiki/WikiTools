@@ -61,16 +61,20 @@ public class CopyOpenedUiListener {
 
     private void onKeyPress(Minecraft client, KeyEvent keyInput) {
         boolean cIsPressed = copyOpenedUiKeybinding.matches(keyInput);
-        if (cIsPressed && processPossibleRecipeMenu()) {
+        if (!cIsPressed) return;
+
+        if (processPossibleRecipeMenu()) {
+            return;
+        }
+        if (processPossibleBestiaryMenu()) {
             return;
         }
 
-        boolean cIsPressedWithShift = cIsPressed && (keyInput.hasShiftDown());
-        boolean cIsPressedWithControl = cIsPressed && (keyInput.hasControlDown());
+        boolean cIsPressedWithShift = keyInput.hasShiftDown();
+        boolean cIsPressedWithControl = keyInput.hasControlDown();
 
-        if (cIsPressed) {
-            copyOpenedUiTemplateCall(client, cIsPressedWithShift, cIsPressedWithControl);
-        }
+        copyOpenedUiTemplateCall(client, cIsPressedWithShift, cIsPressedWithControl);
+
     }
 
     private boolean processPossibleRecipeMenu() {
@@ -82,7 +86,23 @@ public class CopyOpenedUiListener {
             String inventoryName = screen.getTitle().getString();
 
             if (isCraftingRecipeMenu(rows, inventoryName, items)) {
-                processRecipe(new StringBuilder(), inventoryName, items);
+                processRecipe(inventoryName, items);
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private boolean processPossibleBestiaryMenu() {
+        Screen screen = Minecraft.getInstance().gui.screen();
+
+        if (screen instanceof ContainerScreen containerScreen) {
+            List<ItemStack> items = containerScreen.getMenu().getItems();
+            int rows = containerScreen.getMenu().getRowCount();
+
+            if (BestiaryScanner.isInBestiaryMenu(rows, items)) {
+                BestiaryScanner.processBestiaryData(items);
                 return true;
             }
         }
@@ -98,10 +118,11 @@ public class CopyOpenedUiListener {
         return false;
     }
 
-    protected void processRecipe(StringBuilder builder, String inventoryName, List<ItemStack> items) {
+    protected void processRecipe(String inventoryName, List<ItemStack> items) {
         boolean craftItem = inventoryName.equalsIgnoreCase("Craft Item");
         ItemStack product = craftItem ? items.get(23) : items.get(25);
 
+        StringBuilder builder = new StringBuilder();
         builder.append("{{Crafting Recipe Table\n|{{Crafting Recipe Row\n |requirement = ADD HERE OR DELETE THIS");
 
         Map<Character, String[]> itemParamsMap = new HashMap<>();
