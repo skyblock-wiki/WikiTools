@@ -2,18 +2,20 @@ package org.hsw.wikitools.utils;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.components.inventory.SlotWidget;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
 import net.minecraft.network.chat.TextColor;
-import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import org.hsw.wikitools.mixin.common.HandledScreenAccessor;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 public class ItemsUtil {
 
@@ -26,13 +28,13 @@ public class ItemsUtil {
             return null; // Not a handled screen, cannot find hovered item
         }
 
-        Slot focusedSlot = ((HandledScreenAccessor) handledScreen).getHoveredSlot();
+        SlotWidget focusedSlot = ((HandledScreenAccessor) handledScreen).wikitools$getHoveredSlot();
 
         if (focusedSlot == null) {
             return null; // No focused slot, cannot find hovered item
         }
 
-        ItemStack focusedItemStack = focusedSlot.getItem();
+        ItemStack focusedItemStack = focusedSlot.slot().getItem();
         return focusedItemStack.isEmpty() ? null : focusedItemStack;
     }
 
@@ -46,9 +48,21 @@ public class ItemsUtil {
             return styleTag + content;
         }
 
-        List<Component> lineComponents = text.toFlatList();
+        List<Component> lineComponents = flattenComponent(text);
         List<String> lines = lineComponents.stream().map(ItemsUtil::formatComponentForWiki).toList();
         return String.join("", lines);
+    }
+
+    private static List<Component> flattenComponent(Component component) {
+        List<Component> result = new ArrayList<>();
+        component.visitUnbounded((style, contents) -> {
+            if (!contents.isEmpty()) {
+                result.add(Component.literal(contents).withStyle(style));
+            }
+
+            return Optional.empty();
+        }, Style.EMPTY);
+        return result;
     }
 
     private static String toFormattedStyle(Style style) {
